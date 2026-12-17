@@ -68,7 +68,7 @@ static Win *openWindow(int ,int, int, int, int, float, char *const []);
 static void closeWindow(Win *);
 static void setWindowName(Win *, const char *);
 static int handleXEvent(Win *);
-static int keyPressEvent(Win *, XEvent, int);
+static int keyPressEvent(Win *, XEvent, size_t);
 static void sendSelection(Win *, XEvent);
 static void receiveSelection(Win *, Pane *, XEvent);
 static void redraw(Win *);
@@ -595,7 +595,7 @@ handleXEvent(Win *win)
 }
 
 int
-keyPressEvent(Win *win, XEvent event, int bufsize)
+keyPressEvent(Win *win, XEvent event, size_t bufsize)
 {
 	const struct Key { int symbol; char *normal, *app, *normal_m, *app_m;} keys[] = {
 		{ XK_Up,        "\e[A",         "\eOA",         "\e[1;%dA",     "\e[1;%dA",     },
@@ -629,10 +629,10 @@ keyPressEvent(Win *win, XEvent event, int bufsize)
 
 	/* 入力文字列を取得 */
 	len = win->ime.xic ?
-		Xutf8LookupString(win->ime.xic, &event.xkey, buf, bufsize, &keysym, &status) :
-		XLookupString(&event.xkey, buf, bufsize, &keysym, NULL);
+		Xutf8LookupString(win->ime.xic, &event.xkey, buf, sizeof(buf) - 1, &keysym, &status) :
+		XLookupString(&event.xkey, buf, sizeof(buf) - 1, &keysym, NULL);
 	if (status == XBufferOverflow)
-		return keyPressEvent(win, event, len);
+		return keyPressEvent(win, event, len + 1);
 
 	/* IMEの確定っぽい場合(コールバックがすぐ来ない場合があるため) */
 	if (1 < strlen(buf))
@@ -640,7 +640,7 @@ keyPressEvent(Win *win, XEvent event, int bufsize)
 
 	/* BackSpace */
 	if (keysym == XK_BackSpace && !(event.xkey.state & ControlMask))
-		snprintf(buf, 2, "\x7f");
+		snprintf(buf, sizeof(buf), "\x7f");
 
 	/* C-S-cまたはC-Insertでコピー */
 	if ((keysym == XK_C && event.xkey.state & ControlMask) ||
@@ -672,7 +672,7 @@ keyPressEvent(Win *win, XEvent event, int bufsize)
 				str = DECMODE(win->pane->term, 1) ? key->app : key->normal;
 			} else {
 				str = DECMODE(win->pane->term, 1) ? key->app_m : key->normal_m;
-				snprintf(buf, bufsize, str, mod + 1);
+				snprintf(buf, sizeof(buf), str, mod + 1);
 				str = buf;
 			}
 			writePty(win->pane->term, str, strlen(str));
