@@ -1052,7 +1052,7 @@ setDECMode(Term *term, unsigned int num, int flag)
 }
 
 ssize_t
-writePty(Term *term, const char *buf, ssize_t n)
+writePty(Term *term, const char *buf, size_t n)
 {
 	return write(term->master, buf, n);
 }

@@ -80,7 +80,7 @@ typedef struct Term {
 Term *openTerm(int, int, int, const char *, char *const []);
 void closeTerm(Term *);
 ssize_t readPty(Term *);
-ssize_t writePty(Term *, const char *, ssize_t);
+ssize_t writePty(Term *, const char *, size_t);
 void setWinSize(Term *, int, int, int, int);
 void reportMouse(Term *, int, int, int, int);
 
