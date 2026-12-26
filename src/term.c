@@ -1387,7 +1387,7 @@ checkSelection(Selection *sel)
 }
 
 void
-copySelection(Selection *sel, char **dst, bool deltrail)
+copySelection(Selection *sel, char **dst)
 {
 	int len = 256;
 	char32_t *cp, *copy = xmalloc(len * sizeof(copy[0]));
@@ -1396,7 +1396,7 @@ copySelection(Selection *sel, char **dst, bool deltrail)
 	const int left      = MIN(sel->acol,  sel->bcol);
 	const int right     = MAX(sel->acol,  sel->bcol);
 	Line *line;
-	int i, j, l, r;
+	int i, l, r;
 
 	copy[0] = L'\0';
 
@@ -1419,13 +1419,6 @@ copySelection(Selection *sel, char **dst, bool deltrail)
 		cp = copy + u32slen(copy);
 		wcsncpy((wchar_t *)cp, (wchar_t *)line->str + l, r - l);
 		cp[r - l] = L'\0';
-
-		if (deltrail) {
-			for (j = u32slen(cp); 0 < j; j--)
-				if (cp[j - 1] != L' ')
-					break;
-			cp[j] = L'\0';
-		}
 
 		if (i < lastline)
 			wcscat((wchar_t *)copy, L"\n");

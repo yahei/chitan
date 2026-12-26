@@ -89,4 +89,4 @@ void getLines(const ScrBuf *, Line **, int, int, const Selection *);
 
 void setSelection(Selection *, ScrBuf *sb, int, int, bool, bool);
 bool checkSelection(Selection *);
-void copySelection(Selection *, char **, bool);
+void copySelection(Selection *, char **);

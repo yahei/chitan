@@ -544,8 +544,7 @@ handleXEvent(Win *win)
 				    win->dragging->sel.acol  != win->dragging->sel.bcol) {
 					XSetSelectionOwner(dinfo.disp, XA_PRIMARY,
 							win->window, CurrentTime);
-					copySelection(&win->dragging->sel, &win->primary,
-							!win->dragging->sel.rect);
+					copySelection(&win->dragging->sel, &win->primary);
 				}
 				win->dragging = NULL;
 			} else {
@@ -648,7 +647,7 @@ keyPressEvent(Win *win, XEvent event, size_t bufsize)
 		if (win->pane->sel.aline == win->pane->sel.bline &&
 		    win->pane->sel.acol  == win->pane->sel.bcol)
 			return 0;
-		copySelection(&win->pane->sel, &win->clip, !win->pane->sel.rect);
+		copySelection(&win->pane->sel, &win->clip);
 		XSetSelectionOwner(dinfo.disp, atoms[CLIPBOARD], win->window, CurrentTime);
 		return 0;
 	}
