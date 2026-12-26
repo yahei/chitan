@@ -52,7 +52,7 @@ void destroyPane(Pane *);
 void setPaneSize(Drawing *, int, int);
 void mouseEvent(Pane *, XEvent *);
 void scrollPane(Drawing *, int);
-void selectPane(Pane *, int, int, bool, bool);
+void selectPane(Pane *, int, int, bool, bool, enum select_unit);
 nsec getNextTime(Drawing *, nsec);
 void snapshot(Pane *, nsec);
 int drawPane(Drawing *, nsec, Line *, int);

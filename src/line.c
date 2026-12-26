@@ -333,3 +333,12 @@ getIndex(const char32_t *str, int col)
 
 	return i + col - total;
 }
+
+enum char_class
+getCharClass(char32_t c)
+{
+	if (c == ' ')
+		return SPC;
+	else
+		return NOT_SPC;
+}

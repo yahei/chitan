@@ -21,6 +21,13 @@ enum mouse_event_type {
 	OTHER   = 128
 };
 
+enum select_unit {
+	CHARS   = 0,
+	WORDS   = 1,
+	LINES   = 2,
+	SELECT_UNIT_NUM
+};
+
 /* バッファ */
 typedef struct ScrBuf {
 	Line **lines;   /* バッファ */
@@ -37,6 +44,7 @@ typedef struct Selection {
 	struct ScrBuf *sb;
 	int aline, acol, bline, bcol;
 	int rect;
+	enum select_unit unit;
 	int *vers;
 } Selection;
 
@@ -87,6 +95,6 @@ void reportMouse(Term *, int, int, int, int);
 Line *getLine(const ScrBuf *, int);
 void getLines(const ScrBuf *, Line **, int, int, const Selection *);
 
-void setSelection(Selection *, ScrBuf *sb, int, int, bool, bool);
+void setSelection(Selection *, ScrBuf *sb, int, int, bool, bool, enum select_unit);
 bool checkSelection(Selection *);
 void copySelection(Selection *, char **);

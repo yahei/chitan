@@ -37,6 +37,9 @@ typedef struct Win {
 	char *primary, *clip;
 	IME ime;
 	Pane *pane, *dragging;
+	enum select_unit sel_unit;
+	nsec click_time;
+	int click_btn, click_cnt;
 	int redraw_pipe[2];
 } Win;
 
@@ -485,6 +488,7 @@ handleXEvent(Win *win)
 	const XConfigureEvent *ce = (XConfigureEvent *)&event;
 	const XClientMessageEvent *cme = (XClientMessageEvent *)&event;
 	int mx, my, ms, mb, res = 0;
+	nsec interval;
 
 	while (0 < XPending(dinfo.disp)) {
 		XNextEvent(dinfo.disp, &event);
@@ -511,19 +515,32 @@ handleXEvent(Win *win)
 
 		case ButtonPress:       /* マウス Press */
 			if ((mb == 4 || mb == 5) && pane->term->sb == &pane->term->ori) {
+				/* ホイールでスクロール */
 				scrollPane(&pane->d, (mb == 4 ? 1 : -1) * 3);
 				write(win->redraw_pipe[1], "a", 1);
 			} else if (!BETWEEN(mb, 1, 4) || (ms & ~(ShiftMask | Mod1Mask | Mod2Mask)) ||
 					(pane->term->sb == &pane->term->alt && !(ms & ShiftMask))) {
+				/* マウストラッキング */
 				mouseEvent(pane, &event);
 				res = MAX(res, 10 * 1000);
 			} else if (mb == 2) {
+				/* 中ボタンで貼り付け */
 				XConvertSelection(dinfo.disp, XA_PRIMARY, atoms[UTF8_STRING],
 						XA_PRIMARY, win->window, CurrentTime);
 				pane->d.scr = 0;
 			} else {
+				/* 左右ボタンで範囲選択 */
+				clock_gettime(CLOCK_MONOTONIC, &now);
+				interval = tstons(now) - win->click_time;
+				if (mb == win->click_btn && interval < 0.2 * GIGA)
+					win->click_cnt++;
+				else
+					win->click_cnt = 0;
+				if (mb == 1 || 0 < win->click_cnt)
+					win->sel_unit = win->click_cnt % SELECT_UNIT_NUM;
+
 				win->dragging = pane;
-				selectPane(pane, my, mx, mb == 1, 0 < (ms & Mod1Mask));
+				selectPane(pane, my, mx, mb == 1, 0 < (ms & Mod1Mask), win->sel_unit);
 				write(win->redraw_pipe[1], "a", 1);
 			}
 			break;
@@ -533,7 +550,7 @@ handleXEvent(Win *win)
 				mouseEvent(pane, &event);
 				res = MAX(res, 10 * 1000);
 			} else {
-				selectPane(win->dragging, my, mx, false, pane->sel.rect);
+				selectPane(win->dragging, my, mx, false, pane->sel.rect, win->sel_unit);
 				write(win->redraw_pipe[1], "a", 1);
 			}
 			break;
@@ -541,7 +558,8 @@ handleXEvent(Win *win)
 		case ButtonRelease:    /* マウス Release */
 			if (win->dragging && (mb == 1 || mb == 3)) {
 				if (win->dragging->sel.aline != win->dragging->sel.bline ||
-				    win->dragging->sel.acol  != win->dragging->sel.bcol) {
+				    win->dragging->sel.acol  != win->dragging->sel.bcol ||
+				    0 < win->click_cnt) {
 					XSetSelectionOwner(dinfo.disp, XA_PRIMARY,
 							win->window, CurrentTime);
 					copySelection(&win->dragging->sel, &win->primary);
@@ -551,6 +569,9 @@ handleXEvent(Win *win)
 				mouseEvent(pane, &event);
 				res = MAX(res, 10 * 1000);
 			}
+			win->click_btn = mb;
+			clock_gettime(CLOCK_MONOTONIC, &now);
+			win->click_time = tstons(now);
 			break;
 
 		case Expose:            /* 再描画 */
@@ -645,7 +666,8 @@ keyPressEvent(Win *win, XEvent event, size_t bufsize)
 	if ((keysym == XK_C && event.xkey.state & ControlMask) ||
 	    (keysym == XK_Insert && event.xkey.state == ControlMask)) {
 		if (win->pane->sel.aline == win->pane->sel.bline &&
-		    win->pane->sel.acol  == win->pane->sel.bcol)
+		    win->pane->sel.acol  == win->pane->sel.bcol &&
+		    win->click_cnt == 0)
 			return 0;
 		copySelection(&win->pane->sel, &win->clip);
 		XSetSelectionOwner(dinfo.disp, atoms[CLIPBOARD], win->window, CurrentTime);

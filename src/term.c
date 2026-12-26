@@ -1337,13 +1337,27 @@ getLines(const ScrBuf *sb, Line **lines, int len, int scr, const Selection *sel)
 
 		li = getIndex(lines[i]->str, a);
 		ri = getIndex(lines[i]->str, b);
+
+		if (sel->unit == WORDS) {
+#define CC(n)   (getCharClass(lines[i]->str[n]))
+			ri++;
+			for (;  0 < li           && CC(li - 1) == CC(li); li--);
+			for (; ri < sb->cols + 2 && CC(ri - 1) == CC(ri); ri++);
+#undef CC
+		}
+
+		if (sel->unit == LINES) {
+			li = 0;
+			ri = sb->cols + 2;
+		}
+
 		for (j = li; j < ri && j < u32slen(lines[i]->str); j++)
 			lines[i]->attr[j] ^= NEGA;
 	}
 }
 
 void
-setSelection(Selection *sel, ScrBuf *sb, int row, int col, bool start, bool rect)
+setSelection(Selection *sel, ScrBuf *sb, int row, int col, bool start, bool rect, enum select_unit unit)
 {
 	Line *line;
 	int s, e, i;
@@ -1359,6 +1373,7 @@ setSelection(Selection *sel, ScrBuf *sb, int row, int col, bool start, bool rect
 	sel->bcol  = MAX(col,  0);
 	sel->bline = MAX(row + sb->firstline, 0);
 	sel->rect = rect;
+	sel->unit = unit;
 
 	/* 行のバージョンを記録 */
 	s = MIN(sel->aline, sel->bline);
@@ -1407,6 +1422,20 @@ copySelection(Selection *sel, char **dst)
 
 		l = MIN(getIndex(line->str,  left), u32slen(line->str));
 		r = MIN(getIndex(line->str, right), u32slen(line->str));
+
+		if (sel->unit == WORDS) {
+#define CC(n)   (getCharClass(line->str[n]))
+			r++;
+			for (; 0 < l                      && CC(l - 1) == CC(l); l--);
+			for (; r < u32slen(line->str) + 1 && CC(r - 1) == CC(r); r++);
+#undef CC
+		}
+
+		if (sel->unit == LINES) {
+			l = 0;
+			r = u32slen(line->str) + 1;
+		}
+
 		if (!sel->rect) {
 			l = (i == firstline) ? l : 0;
 			r = (i ==  lastline) ? r : u32slen(line->str) + 1;

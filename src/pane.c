@@ -115,12 +115,12 @@ scrollPane(Drawing *d, int n)
 }
 
 void
-selectPane(Pane *pane, int row, int col, bool start, bool rect)
+selectPane(Pane *pane, int row, int col, bool start, bool rect, enum select_unit unit)
 {
 	/* スクロールの境界チェック */
 	pane->d.scr = CLIP(pane->d.scr, 0, SCROLLMAX(pane->term->sb));
 
-	setSelection(&pane->sel, pane->term->sb, row - pane->d.scr, col, start, rect);
+	setSelection(&pane->sel, pane->term->sb, row - pane->d.scr, col, start, rect, unit);
 }
 
 nsec
