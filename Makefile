@@ -1,6 +1,7 @@
 .POSIX:
 
 vpath %.c src
+vpath %.h include
 
 CFLAGS  = -Wall -D_XOPEN_SOURCE=600 -I/usr/include/freetype2
 SRCS    = main.c pane.c term.c line.c font.c util.c
@@ -15,12 +16,12 @@ obj/%.o : %.c | obj
 obj:
 	mkdir -p obj
 
-main.o: util.h line.h term.h pane.h font.h
-pane.o: util.h line.h term.h pane.h font.h
-term.o: util.h line.h term.h colors.h
-line.o: util.h line.h
-font.o: util.h font.h
-util.o: util.h
+obj/main.o: util.h line.h term.h pane.h font.h
+obj/pane.o: util.h line.h term.h pane.h font.h
+obj/term.o: util.h line.h term.h colors.h
+obj/line.o: util.h line.h
+obj/font.o: util.h font.h
+obj/util.o: util.h
 
 clean:
 	rm -f chitan $(OBJS)
