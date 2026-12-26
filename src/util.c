@@ -50,7 +50,8 @@ struct Ini {
 	} *pairs;
 };
 
-Ini *readIni(const char *dir, const char *filename)
+Ini *
+readIni(const char *dir, const char *filename)
 {
 	Ini *ini;
 	char *conf_home, path[1024], line[1024], key[256], val[256];
@@ -95,7 +96,8 @@ Ini *readIni(const char *dir, const char *filename)
 	return ini;
 }
 
-const char *getIniValue(Ini *ini, const char *key)
+const char *
+getIniValue(Ini *ini, const char *key)
 {
 	const size_t size = sizeof(ini->pairs[0].key);
 	int i;
@@ -106,7 +108,8 @@ const char *getIniValue(Ini *ini, const char *key)
 	return "";
 }
 
-void destroyIni(Ini *ini)
+void
+destroyIni(Ini *ini)
 {
 	free(ini->pairs);
 	free(ini);
