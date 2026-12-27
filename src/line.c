@@ -334,11 +334,26 @@ getIndex(const char32_t *str, int col)
 	return i + col - total;
 }
 
-enum char_class
-getCharClass(char32_t c)
+bool
+isDelimiter(char32_t c)
 {
-	if (c == ' ')
-		return SPC;
-	else
-		return NOT_SPC;
+	const char delimiters[] = "()[]{}<> \"'`,;|";
+	const char *d;
+
+	/* ascii */
+	for(d = delimiters; d - delimiters < sizeof(delimiters); d++)
+		if (*d == c)
+			return true;
+
+	/* unicode */
+	if (BETWEEN(c, 0x3008, 0x3012) || /* 〈〉《》「」『』【】 */
+	    BETWEEN(c, 0x3014, 0x301c) || /* 〔〕〖〗〘〙〚〛*/
+	    BETWEEN(c, 0x2500, 0x2580) || /* 罫線 */
+	    c == 0xff08 || c == 0xff09 || /* （） */
+	    c == 0xff3b || c == 0xff3d || /* ［］ */
+	    c == 0xff5b || c == 0xff5d || /* ｛｝ */
+	    c == 0x3000)                  /* 　 */
+		return true;
+
+	return false;
 }

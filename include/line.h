@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdint.h>
 #include <wchar.h>
 
@@ -34,8 +35,6 @@ typedef struct Line {
 	int ver;
 } Line;
 
-enum char_class { SPC, NOT_SPC };
-
 Line *allocLine(void);
 void freeLine(Line *);
 void linecpy(Line *, const Line *);
@@ -50,4 +49,4 @@ int findNextSGR(const Line *, int);
 const char *u8sToU32s(char32_t *,const char *, size_t);
 void getCharCnt(const char32_t *, int, int *, int *, int *);
 int getIndex(const char32_t *, int);
-enum char_class getCharClass(char32_t);
+bool isDelimiter(char32_t);

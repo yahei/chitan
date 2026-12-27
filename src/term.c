@@ -1338,14 +1338,15 @@ getLines(const ScrBuf *sb, Line **lines, int len, int scr, const Selection *sel)
 		li = getIndex(lines[i]->str, a);
 		ri = getIndex(lines[i]->str, b);
 
+#define DELI(n) (isDelimiter(lines[i]->str[n]))
 		if (sel->unit == WORDS) {
-#define CC(n)   (getCharClass(lines[i]->str[n]))
+			if (!DELI(li))
+				for (;  0 < li           && !DELI(li - 1); li--);
+			if (!DELI(ri))
+				for (; ri < sb->cols + 1 && !DELI(ri + 1); ri++);
 			ri++;
-			for (;  0 < li           && CC(li - 1) == CC(li); li--);
-			for (; ri < sb->cols + 2 && CC(ri - 1) == CC(ri); ri++);
-#undef CC
 		}
-
+#undef DELI
 		if (sel->unit == LINES) {
 			li = 0;
 			ri = sb->cols + 2;
@@ -1423,14 +1424,15 @@ copySelection(Selection *sel, char **dst)
 		l = MIN(getIndex(line->str,  left), u32slen(line->str));
 		r = MIN(getIndex(line->str, right), u32slen(line->str));
 
+#define DELI(n) (isDelimiter(line->str[n]))
 		if (sel->unit == WORDS) {
-#define CC(n)   (getCharClass(line->str[n]))
+			if (!DELI(l))
+				for (; 0 < l                  && !DELI(l - 1); l--);
+			if (!DELI(r))
+				for (; r < u32slen(line->str) && !DELI(r + 1); r++);
 			r++;
-			for (; 0 < l                      && CC(l - 1) == CC(l); l--);
-			for (; r < u32slen(line->str) + 1 && CC(r - 1) == CC(r); r++);
-#undef CC
 		}
-
+#undef DELI
 		if (sel->unit == LINES) {
 			l = 0;
 			r = u32slen(line->str) + 1;
