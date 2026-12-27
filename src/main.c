@@ -557,13 +557,8 @@ handleXEvent(Win *win)
 
 		case ButtonRelease:    /* マウス Release */
 			if (win->dragging && (mb == 1 || mb == 3)) {
-				if (win->dragging->sel.aline != win->dragging->sel.bline ||
-				    win->dragging->sel.acol  != win->dragging->sel.bcol ||
-				    0 < win->click_cnt) {
-					XSetSelectionOwner(dinfo.disp, XA_PRIMARY,
-							win->window, CurrentTime);
-					copySelection(&win->dragging->sel, &win->primary);
-				}
+				XSetSelectionOwner(dinfo.disp, XA_PRIMARY, win->window, CurrentTime);
+				copySelection(&win->dragging->sel, &win->primary);
 				win->dragging = NULL;
 			} else {
 				mouseEvent(pane, &event);
@@ -665,10 +660,6 @@ keyPressEvent(Win *win, XEvent event, size_t bufsize)
 	/* C-S-cまたはC-Insertでコピー */
 	if ((keysym == XK_C && event.xkey.state & ControlMask) ||
 	    (keysym == XK_Insert && event.xkey.state == ControlMask)) {
-		if (win->pane->sel.aline == win->pane->sel.bline &&
-		    win->pane->sel.acol  == win->pane->sel.bcol &&
-		    win->click_cnt == 0)
-			return 0;
 		copySelection(&win->pane->sel, &win->clip);
 		XSetSelectionOwner(dinfo.disp, atoms[CLIPBOARD], win->window, CurrentTime);
 		return 0;

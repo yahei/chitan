@@ -1307,7 +1307,7 @@ void
 getLines(const ScrBuf *sb, Line **lines, int len, int scr, const Selection *sel)
 {
 	Line *line;
-	int i, j, s, e, a, b, li, ri;
+	int i, j, s, e, a, b, li, ri, line_len;
 
 	/* 指定された範囲をコピー */
 	for (i = 0; i < len; i++) {
@@ -1340,19 +1340,21 @@ getLines(const ScrBuf *sb, Line **lines, int len, int scr, const Selection *sel)
 
 #define DELI(n) (isDelimiter(lines[i]->str[n]))
 		if (sel->unit == WORDS) {
+			line_len = u32slen(lines[i]->str) - 1;
 			if (!DELI(li))
-				for (;  0 < li           && !DELI(li - 1); li--);
+				for (;  0 < li       && !DELI(li - 1); li--);
 			if (!DELI(ri))
-				for (; ri < sb->cols + 1 && !DELI(ri + 1); ri++);
+				for (; ri < line_len && !DELI(ri + 1); ri++);
 			ri++;
 		}
 #undef DELI
 		if (sel->unit == LINES) {
 			li = 0;
-			ri = sb->cols + 2;
+			ri = u32slen(lines[i]->str);
 		}
 
-		for (j = li; j < ri && j < u32slen(lines[i]->str); j++)
+		ri = MIN(ri, u32slen(lines[i]->str));
+		for (j = li; j < ri; j++)
 			lines[i]->attr[j] ^= NEGA;
 	}
 }
@@ -1412,7 +1414,7 @@ copySelection(Selection *sel, char **dst)
 	const int left      = MIN(sel->acol,  sel->bcol);
 	const int right     = MAX(sel->acol,  sel->bcol);
 	Line *line;
-	int i, l, r;
+	int i, l, r, line_len;
 
 	copy[0] = L'\0';
 
@@ -1426,21 +1428,22 @@ copySelection(Selection *sel, char **dst)
 
 #define DELI(n) (isDelimiter(line->str[n]))
 		if (sel->unit == WORDS) {
+			line_len = u32slen(line->str) - 1;
 			if (!DELI(l))
-				for (; 0 < l                  && !DELI(l - 1); l--);
+				for (; 0 < l        &&  !DELI(l - 1); l--);
 			if (!DELI(r))
-				for (; r < u32slen(line->str) && !DELI(r + 1); r++);
+				for (; r < line_len &&  !DELI(r + 1); r++);
 			r++;
 		}
 #undef DELI
 		if (sel->unit == LINES) {
 			l = 0;
-			r = u32slen(line->str) + 1;
+			r = u32slen(line->str);
 		}
 
 		if (!sel->rect) {
 			l = (i == firstline) ? l : 0;
-			r = (i ==  lastline) ? r : u32slen(line->str) + 1;
+			r = (i ==  lastline) ? r : u32slen(line->str);
 		}
 
 		while (len < u32slen(copy) + r - l + 2) {
@@ -1456,8 +1459,10 @@ copySelection(Selection *sel, char **dst)
 	}
 
 	/* UTF8に変換して保存 */
-	*dst = xrealloc(*dst, len * 4);
-	wcstombs(*dst, (wchar_t *)copy, len * 4);
+	if (u32slen(copy)) {
+		*dst = xrealloc(*dst, len * 4);
+		wcstombs(*dst, (wchar_t *)copy, len * 4);
+	}
 
 	free(copy);
 }
