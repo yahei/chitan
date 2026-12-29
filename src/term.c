@@ -36,8 +36,8 @@ static void setCursorPos(Term *, int, int);
 static void moveCursorPos(Term *, int, int, int);
 static void areaScroll(Term *, int, int, int);
 static void initMode(Term *);
-static void setMode(Term *, unsigned int, int);
-static void setDECMode(Term *, unsigned int, int);
+static void setMode(Term *, unsigned int, bool);
+static void setDECMode(Term *, unsigned int, bool);
 static void setScrBufSize(Term *term, int, int);
 static void setSGR(Term *, char *, size_t);
 static void setSGRColor(Color *, char **, const char *);
@@ -985,7 +985,7 @@ initMode(Term *term)
 }
 
 void
-setMode(Term *term, unsigned int num, int flag)
+setMode(Term *term, unsigned int num, bool flag)
 {
 	/* 未対応 */
 	if (sizeof(term->mode) <= num || term->mode[num] == 0) {
@@ -998,7 +998,7 @@ setMode(Term *term, unsigned int num, int flag)
 }
 
 void
-setDECMode(Term *term, unsigned int num, int flag)
+setDECMode(Term *term, unsigned int num, bool flag)
 {
 	struct ScrBuf *oldsb;
 	Line *line;
