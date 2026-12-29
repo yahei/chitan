@@ -532,12 +532,16 @@ handleXEvent(Win *win)
 				/* 左右ボタンで範囲選択 */
 				clock_gettime(CLOCK_MONOTONIC, &now);
 				interval = tstons(now) - win->click_time;
-				if (mb == win->click_btn && interval < 0.2 * GIGA)
+
+				if (mb == win->click_btn && interval < 0.3 * GIGA)
 					win->click_cnt++;
 				else
 					win->click_cnt = 0;
 				if (mb == 1 || 0 < win->click_cnt)
 					win->sel_unit = win->click_cnt % SELECT_UNIT_NUM;
+
+				win->click_btn = mb;
+				win->click_time = tstons(now);
 
 				win->dragging = pane;
 				selectPane(pane, my, mx, mb == 1, 0 < (ms & Mod1Mask), win->sel_unit);
@@ -564,9 +568,6 @@ handleXEvent(Win *win)
 				mouseEvent(pane, &event);
 				res = MAX(res, 10 * 1000);
 			}
-			win->click_btn = mb;
-			clock_gettime(CLOCK_MONOTONIC, &now);
-			win->click_time = tstons(now);
 			break;
 
 		case Expose:            /* 再描画 */
