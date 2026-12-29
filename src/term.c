@@ -657,17 +657,16 @@ CSI(Term *term, const char *head, const char *tail)
 		break;
 
 	case 0x68: /* SM DECSET モードセット */
-		if (*param == '?')
-			setDECMode(term, atoi(param + 1), 1);
-		else
-			setMode(term, atoi(param), 1);
-		break;
-
 	case 0x6c: /* RM DECRST モードリセット */
-		if (*param == '?')
-			setDECMode(term, atoi(param + 1), 0);
-		else
-			setMode(term, atoi(param), 0);
+		p = param + (*param == '?');
+		while (p < param + p_len) {
+			a = strtol(p, (char **)&p, 10);
+			p++;
+			if (*param == '?')
+				setDECMode(term, a, final == 0x68);
+			else
+				   setMode(term, a, final == 0x68);
+		}
 		break;
 
 	case 0x6d: /* SGR 表示様式選択 */
